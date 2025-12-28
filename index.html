@@ -1,0 +1,1616 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏙️ MegaCity Builder</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Header Stats */
+        .header {
+            background: linear-gradient(180deg, #2d3a4a 0%, #1a252f 100%);
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            border-bottom: 3px solid #4a6fa5;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .city-name {
+            font-size: 1.5em;
+            color: #ffd700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .stats {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .stat-box {
+            background: linear-gradient(180deg, #3a4a5a 0%, #2a3a4a 100%);
+            padding: 8px 15px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 2px solid #5a7a9a;
+            min-width: 100px;
+            justify-content: center;
+        }
+
+        .stat-box.coins {
+            border-color: #ffd700;
+            background: linear-gradient(180deg, #4a4a2a 0%, #3a3a1a 100%);
+        }
+
+        .stat-box.gems {
+            border-color: #ff69b4;
+            background: linear-gradient(180deg, #4a2a4a 0%, #3a1a3a 100%);
+        }
+
+        .stat-box.xp {
+            border-color: #00ff00;
+            background: linear-gradient(180deg, #2a4a2a 0%, #1a3a1a 100%);
+        }
+
+        .stat-icon {
+            font-size: 1.3em;
+        }
+
+        .stat-value {
+            color: white;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        /* Level Progress */
+        .level-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .level-badge {
+            background: linear-gradient(180deg, #ffd700 0%, #ff8c00 100%);
+            color: #1a1a2e;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2em;
+            border: 3px solid white;
+        }
+
+        .xp-bar-container {
+            width: 150px;
+            height: 20px;
+            background: #1a1a2e;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 2px solid #4a6fa5;
+        }
+
+        .xp-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #00ff00, #00cc00);
+            transition: width 0.5s ease;
+        }
+
+        /* Main Container */
+        .main-container {
+            display: flex;
+            min-height: calc(100vh - 80px);
+        }
+
+        /* Side Panel */
+        .side-panel {
+            width: 280px;
+            background: linear-gradient(180deg, #2a3a4a 0%, #1a2a3a 100%);
+            padding: 15px;
+            border-right: 3px solid #4a6fa5;
+            overflow-y: auto;
+            max-height: calc(100vh - 80px);
+        }
+
+        .panel-section {
+            margin-bottom: 20px;
+        }
+
+        .panel-title {
+            color: #ffd700;
+            font-size: 1.1em;
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 2px solid #4a6fa5;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Building Categories */
+        .category-tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .category-tab {
+            padding: 8px 12px;
+            background: #3a4a5a;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            font-size: 1.2em;
+            transition: all 0.3s;
+        }
+
+        .category-tab:hover, .category-tab.active {
+            background: #4a6fa5;
+            transform: scale(1.1);
+        }
+
+        /* Building Items */
+        .building-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .building-item {
+            background: linear-gradient(180deg, #4a5a6a 0%, #3a4a5a 100%);
+            padding: 10px;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .building-item:hover {
+            border-color: #ffd700;
+            transform: translateY(-3px);
+        }
+
+        .building-item.selected {
+            border-color: #00ff00;
+            box-shadow: 0 0 15px rgba(0,255,0,0.5);
+        }
+
+        .building-item.locked {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .building-emoji {
+            font-size: 2em;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .building-name {
+            color: white;
+            font-size: 0.75em;
+            margin-bottom: 5px;
+        }
+
+        .building-cost {
+            color: #ffd700;
+            font-size: 0.7em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+        }
+
+        .building-income {
+            color: #00ff00;
+            font-size: 0.65em;
+            margin-top: 3px;
+        }
+
+        /* Daily Missions */
+        .mission-item {
+            background: linear-gradient(180deg, #3a4a3a 0%, #2a3a2a 100%);
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border: 2px solid #4a6a4a;
+        }
+
+        .mission-item.completed {
+            border-color: #00ff00;
+            opacity: 0.7;
+        }
+
+        .mission-title {
+            color: white;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+
+        .mission-progress {
+            height: 8px;
+            background: #1a1a2e;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 8px 0;
+        }
+
+        .mission-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #ffd700, #ff8c00);
+            transition: width 0.5s;
+        }
+
+        .mission-reward {
+            color: #ffd700;
+            font-size: 0.8em;
+        }
+
+        .claim-btn {
+            background: linear-gradient(180deg, #00cc00 0%, #009900 100%);
+            color: white;
+            border: none;
+            padding: 5px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 5px;
+            font-weight: bold;
+        }
+
+        .claim-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .claim-btn:disabled {
+            background: #555;
+            cursor: not-allowed;
+        }
+
+        /* Game Grid */
+        .game-area {
+            flex: 1;
+            padding: 20px;
+            overflow: auto;
+        }
+
+        .grid-container {
+            display: inline-block;
+            background: linear-gradient(180deg, #3a5a3a 0%, #2a4a2a 100%);
+            padding: 10px;
+            border-radius: 15px;
+            border: 3px solid #4a6a4a;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(12, 60px);
+            grid-template-rows: repeat(10, 60px);
+            gap: 2px;
+            background: #2a3a2a;
+        }
+
+        .cell {
+            background: linear-gradient(135deg, #4a6a4a 0%, #3a5a3a 100%);
+            border: 1px solid #5a7a5a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+            font-size: 2em;
+        }
+
+        .cell:hover {
+            background: linear-gradient(135deg, #5a7a5a 0%, #4a6a4a 100%);
+            border-color: #ffd700;
+        }
+
+        .cell.has-building {
+            cursor: pointer;
+        }
+
+        .cell.road {
+            background: linear-gradient(135deg, #5a5a5a 0%, #4a4a4a 100%);
+        }
+
+        /* Building on Cell */
+        .cell-building {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .collect-indicator {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #ffd700;
+            color: #1a1a2e;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 0.5em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: bounce 0.5s infinite alternate;
+            font-weight: bold;
+        }
+
+        @keyframes bounce {
+            from { transform: translateY(0); }
+            to { transform: translateY(-5px); }
+        }
+
+        .building-level {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            background: #4a6fa5;
+            color: white;
+            font-size: 0.4em;
+            padding: 1px 4px;
+            border-radius: 3px;
+        }
+
+        /* Floating Coins Animation */
+        .floating-coin {
+            position: fixed;
+            pointer-events: none;
+            font-size: 1.5em;
+            animation: floatUp 1s ease-out forwards;
+            z-index: 1000;
+        }
+
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-50px) scale(1.5); }
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: linear-gradient(180deg, #3a4a5a 0%, #2a3a4a 100%);
+            padding: 25px;
+            border-radius: 15px;
+            border: 3px solid #4a6fa5;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .modal-title {
+            color: #ffd700;
+            font-size: 1.5em;
+            margin-bottom: 15px;
+        }
+
+        .modal-building {
+            font-size: 4em;
+            margin: 15px 0;
+        }
+
+        .modal-info {
+            color: white;
+            margin-bottom: 15px;
+        }
+
+        .modal-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .modal-stat {
+            background: #2a3a4a;
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        .modal-stat-label {
+            color: #888;
+            font-size: 0.8em;
+        }
+
+        .modal-stat-value {
+            color: #ffd700;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .modal-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .modal-btn.collect {
+            background: linear-gradient(180deg, #ffd700 0%, #ff8c00 100%);
+            color: #1a1a2e;
+        }
+
+        .modal-btn.upgrade {
+            background: linear-gradient(180deg, #00cc00 0%, #009900 100%);
+            color: white;
+        }
+
+        .modal-btn.delete {
+            background: linear-gradient(180deg, #cc0000 0%, #990000 100%);
+            color: white;
+        }
+
+        .modal-btn.close {
+            background: linear-gradient(180deg, #666 0%, #444 100%);
+            color: white;
+        }
+
+        .modal-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .modal-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* City Stats Bar */
+        .city-stats {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .city-stat {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: white;
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .control-btn {
+            padding: 10px 20px;
+            background: linear-gradient(180deg, #4a6fa5 0%, #3a5a8a 100%);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.3s;
+        }
+
+        .control-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(74, 111, 165, 0.4);
+        }
+
+        .control-btn.active {
+            background: linear-gradient(180deg, #00cc00 0%, #009900 100%);
+        }
+
+        .control-btn.danger {
+            background: linear-gradient(180deg, #cc0000 0%, #990000 100%);
+        }
+
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            z-index: 300;
+        }
+
+        .toast {
+            background: linear-gradient(180deg, #3a4a5a 0%, #2a3a4a 100%);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border-left: 4px solid #ffd700;
+            animation: slideIn 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .toast.success {
+            border-left-color: #00ff00;
+        }
+
+        .toast.error {
+            border-left-color: #ff0000;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* Welcome Modal */
+        .welcome-content {
+            max-width: 500px;
+        }
+
+        .welcome-features {
+            text-align: left;
+            margin: 20px 0;
+        }
+
+        .welcome-features li {
+            color: white;
+            margin: 10px 0;
+            list-style: none;
+        }
+
+        .welcome-features li::before {
+            content: "✅ ";
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .main-container {
+                flex-direction: column;
+            }
+
+            .side-panel {
+                width: 100%;
+                max-height: none;
+                border-right: none;
+                border-bottom: 3px solid #4a6fa5;
+            }
+
+            .grid {
+                grid-template-columns: repeat(8, 50px);
+                grid-template-rows: repeat(8, 50px);
+            }
+
+            .cell {
+                font-size: 1.5em;
+            }
+        }
+
+        /* Offline Earnings Modal */
+        .offline-earnings {
+            font-size: 2em;
+            color: #ffd700;
+            margin: 20px 0;
+        }
+
+        /* Achievement Badge */
+        .achievement-popup {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(180deg, #ffd700 0%, #ff8c00 100%);
+            color: #1a1a2e;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-weight: bold;
+            animation: popIn 0.5s ease, popOut 0.5s ease 2.5s forwards;
+            z-index: 400;
+        }
+
+        @keyframes popIn {
+            from { transform: translateX(-50%) scale(0); }
+            to { transform: translateX(-50%) scale(1); }
+        }
+
+        @keyframes popOut {
+            from { transform: translateX(-50%) scale(1); opacity: 1; }
+            to { transform: translateX(-50%) scale(0); opacity: 0; }
+        }
+
+        /* Speed Button */
+        .speed-indicator {
+            background: #ffd700;
+            color: #1a1a2e;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.8em;
+        }
+
+        /* Income per second display */
+        .income-display {
+            background: linear-gradient(180deg, #2a4a2a 0%, #1a3a1a 100%);
+            padding: 8px 15px;
+            border-radius: 20px;
+            border: 2px solid #4a6a4a;
+            color: #00ff00;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="city-name">🏙️ <span id="cityName">Mi Ciudad</span></div>
+        
+        <div class="level-container">
+            <div class="level-badge" id="levelBadge">1</div>
+            <div>
+                <div style="color: white; font-size: 0.8em;">Nivel <span id="levelNum">1</span></div>
+                <div class="xp-bar-container">
+                    <div class="xp-bar" id="xpBar" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="stats">
+            <div class="stat-box coins">
+                <span class="stat-icon">🪙</span>
+                <span class="stat-value" id="coins">1000</span>
+            </div>
+            <div class="stat-box gems">
+                <span class="stat-icon">💎</span>
+                <span class="stat-value" id="gems">10</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-icon">👥</span>
+                <span class="stat-value" id="population">0</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-icon">😊</span>
+                <span class="stat-value" id="happiness">100%</span>
+            </div>
+            <div class="income-display">
+                +<span id="incomePerSec">0</span> 🪙/s
+            </div>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <!-- Side Panel -->
+        <div class="side-panel">
+            <!-- City Stats -->
+            <div class="panel-section">
+                <div class="panel-title">📊 Estadísticas</div>
+                <div class="city-stats">
+                    <div class="city-stat">🏠 Edificios: <span id="buildingCount">0</span></div>
+                    <div class="city-stat">⏱️ Tiempo: <span id="playTime">0:00</span></div>
+                </div>
+            </div>
+
+            <!-- Building Categories -->
+            <div class="panel-section">
+                <div class="panel-title">🏗️ Construir</div>
+                <div class="category-tabs">
+                    <button class="category-tab active" data-category="houses" title="Casas">🏠</button>
+                    <button class="category-tab" data-category="shops" title="Tiendas">🏪</button>
+                    <button class="category-tab" data-category="restaurants" title="Restaurantes">🍽️</button>
+                    <button class="category-tab" data-category="factories" title="Fábricas">🏭</button>
+                    <button class="category-tab" data-category="decorations" title="Decoraciones">🌳</button>
+                    <button class="category-tab" data-category="roads" title="Caminos">🛤️</button>
+                </div>
+                <div class="building-list" id="buildingList"></div>
+            </div>
+
+            <!-- Daily Missions -->
+            <div class="panel-section">
+                <div class="panel-title">📋 Misiones Diarias</div>
+                <div id="missionsList"></div>
+                <div style="color: #888; font-size: 0.8em; margin-top: 10px;">
+                    ⏰ Reinicio en: <span id="missionReset">24:00:00</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game Area -->
+        <div class="game-area">
+            <div class="controls">
+                <button class="control-btn" id="collectAllBtn">
+                    🪙 Recolectar Todo
+                </button>
+                <button class="control-btn" id="bulldozeBtn">
+                    🚧 Demoler
+                </button>
+                <button class="control-btn" id="speedBtn">
+                    ⚡ Velocidad <span class="speed-indicator" id="speedIndicator">x1</span>
+                </button>
+                <button class="control-btn" id="saveBtn">
+                    💾 Guardar
+                </button>
+            </div>
+
+            <div class="grid-container">
+                <div class="grid" id="grid"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Building Modal -->
+    <div class="modal" id="buildingModal">
+        <div class="modal-content">
+            <div class="modal-title" id="modalTitle">Edificio</div>
+            <div class="modal-building" id="modalEmoji">🏠</div>
+            <div class="modal-info" id="modalInfo"></div>
+            <div class="modal-stats" id="modalStats"></div>
+            <div class="modal-buttons">
+                <button class="modal-btn collect" id="modalCollect">🪙 Recolectar</button>
+                <button class="modal-btn upgrade" id="modalUpgrade">⬆️ Mejorar</button>
+                <button class="modal-btn delete" id="modalDelete">🗑️ Demoler</button>
+                <button class="modal-btn close" id="modalClose">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Welcome Modal -->
+    <div class="modal" id="welcomeModal">
+        <div class="modal-content welcome-content">
+            <div class="modal-title">🎉 ¡Bienvenido a MegaCity!</div>
+            <div class="modal-building">🏙️</div>
+            <ul class="welcome-features">
+                <li>Construye casas para ganar alquiler</li>
+                <li>Abre tiendas y restaurantes para más ingresos</li>
+                <li>Completa misiones diarias para obtener recompensas</li>
+                <li>Mejora tus edificios para multiplicar ganancias</li>
+                <li>Tu progreso se guarda automáticamente</li>
+            </ul>
+            <div class="offline-earnings" id="offlineEarnings" style="display: none;"></div>
+            <button class="modal-btn collect" id="startGame" style="font-size: 1.2em; padding: 15px 40px;">
+                🚀 ¡Comenzar!
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // ==================== GAME DATA ====================
+        const BUILDINGS = {
+            houses: [
+                { id: 'small_house', name: 'Casa Pequeña', emoji: '🏠', cost: 100, income: 5, time: 10, population: 2, xp: 10, unlockLevel: 1 },
+                { id: 'medium_house', name: 'Casa Mediana', emoji: '🏡', cost: 500, income: 25, time: 15, population: 5, xp: 25, unlockLevel: 3 },
+                { id: 'large_house', name: 'Casa Grande', emoji: '🏘️', cost: 2000, income: 100, time: 20, population: 12, xp: 50, unlockLevel: 5 },
+                { id: 'mansion', name: 'Mansión', emoji: '🏰', cost: 10000, income: 500, time: 30, population: 25, xp: 100, unlockLevel: 10 },
+                { id: 'apartment', name: 'Apartamento', emoji: '🏢', cost: 25000, income: 1200, time: 45, population: 50, xp: 200, unlockLevel: 15 },
+                { id: 'skyscraper', name: 'Rascacielos', emoji: '🏙️', cost: 100000, income: 5000, time: 60, population: 200, xp: 500, unlockLevel: 20 },
+            ],
+            shops: [
+                { id: 'small_shop', name: 'Tienda', emoji: '🏪', cost: 300, income: 15, time: 12, population: 0, xp: 15, unlockLevel: 2 },
+                { id: 'supermarket', name: 'Supermercado', emoji: '🛒', cost: 1500, income: 75, time: 18, population: 0, xp: 40, unlockLevel: 4 },
+                { id: 'mall', name: 'Centro Comercial', emoji: '🏬', cost: 8000, income: 400, time: 25, population: 0, xp: 80, unlockLevel: 8 },
+                { id: 'boutique', name: 'Boutique', emoji: '👗', cost: 3000, income: 150, time: 20, population: 0, xp: 60, unlockLevel: 6 },
+            ],
+            restaurants: [
+                { id: 'cafe', name: 'Cafetería', emoji: '☕', cost: 400, income: 20, time: 8, population: 0, xp: 20, unlockLevel: 2 },
+                { id: 'pizzeria', name: 'Pizzería', emoji: '🍕', cost: 1000, income: 50, time: 12, population: 0, xp: 35, unlockLevel: 4 },
+                { id: 'restaurant', name: 'Restaurante', emoji: '🍽️', cost: 3000, income: 150, time: 15, population: 0, xp: 60, unlockLevel: 6 },
+                { id: 'sushi', name: 'Sushi Bar', emoji: '🍣', cost: 5000, income: 250, time: 18, population: 0, xp: 80, unlockLevel: 8 },
+                { id: 'hotel', name: 'Hotel', emoji: '🏨', cost: 20000, income: 1000, time: 30, population: 0, xp: 150, unlockLevel: 12 },
+            ],
+            factories: [
+                { id: 'workshop', name: 'Taller', emoji: '🔧', cost: 800, income: 40, time: 20, population: 0, xp: 30, unlockLevel: 3 },
+                { id: 'factory', name: 'Fábrica', emoji: '🏭', cost: 5000, income: 250, time: 30, population: 0, xp: 70, unlockLevel: 7 },
+                { id: 'powerplant', name: 'Central Eléctrica', emoji: '⚡', cost: 15000, income: 750, time: 45, population: 0, xp: 120, unlockLevel: 11 },
+                { id: 'lab', name: 'Laboratorio', emoji: '🔬', cost: 50000, income: 2500, time: 60, population: 0, xp: 250, unlockLevel: 18 },
+            ],
+            decorations: [
+                { id: 'tree', name: 'Árbol', emoji: '🌳', cost: 50, income: 0, time: 0, population: 0, xp: 5, happiness: 5, unlockLevel: 1 },
+                { id: 'flower', name: 'Flores', emoji: '🌷', cost: 30, income: 0, time: 0, population: 0, xp: 3, happiness: 3, unlockLevel: 1 },
+                { id: 'fountain', name: 'Fuente', emoji: '⛲', cost: 200, income: 0, time: 0, population: 0, xp: 15, happiness: 10, unlockLevel: 3 },
+                { id: 'statue', name: 'Estatua', emoji: '🗽', cost: 1000, income: 0, time: 0, population: 0, xp: 50, happiness: 25, unlockLevel: 7 },
+                { id: 'park', name: 'Parque', emoji: '🎡', cost: 5000, income: 0, time: 0, population: 0, xp: 100, happiness: 50, unlockLevel: 10 },
+                { id: 'stadium', name: 'Estadio', emoji: '🏟️', cost: 30000, income: 0, time: 0, population: 0, xp: 300, happiness: 100, unlockLevel: 15 },
+            ],
+            roads: [
+                { id: 'road', name: 'Camino', emoji: '🛤️', cost: 10, income: 0, time: 0, population: 0, xp: 1, unlockLevel: 1 },
+                { id: 'bridge', name: 'Puente', emoji: '🌉', cost: 500, income: 0, time: 0, population: 0, xp: 25, unlockLevel: 5 },
+            ]
+        };
+
+        const DAILY_MISSIONS = [
+            { id: 'collect_coins', name: 'Recolectar Monedas', target: 1000, reward: { coins: 500, xp: 50 }, icon: '🪙' },
+            { id: 'build_houses', name: 'Construir Casas', target: 3, reward: { coins: 300, xp: 30 }, icon: '🏠' },
+            { id: 'build_shops', name: 'Construir Tiendas', target: 2, reward: { coins: 400, xp: 40 }, icon: '🏪' },
+            { id: 'upgrade_buildings', name: 'Mejorar Edificios', target: 2, reward: { gems: 5, xp: 60 }, icon: '⬆️' },
+            { id: 'reach_population', name: 'Alcanzar Población', target: 50, reward: { coins: 1000, xp: 100 }, icon: '👥' },
+            { id: 'collect_times', name: 'Recolectar 10 veces', target: 10, reward: { coins: 200, gems: 2 }, icon: '💰' },
+        ];
+
+        // ==================== GAME STATE ====================
+        let gameState = {
+            coins: 1000,
+            gems: 10,
+            xp: 0,
+            level: 1,
+            population: 0,
+            happiness: 100,
+            buildings: [],
+            grid: Array(120).fill(null), // 12x10 grid
+            missions: {},
+            missionResetTime: null,
+            lastSave: Date.now(),
+            lastOnline: Date.now(),
+            playTime: 0,
+            totalCoinsCollected: 0,
+            buildingsBuilt: 0,
+            speed: 1,
+            cityName: 'Mi Ciudad'
+        };
+
+        let selectedBuilding = null;
+        let bulldozeMode = false;
+        let selectedCell = null;
+
+        // ==================== INITIALIZATION ====================
+        function init() {
+            loadGame();
+            createGrid();
+            renderBuildingList('houses');
+            setupEventListeners();
+            initMissions();
+            updateUI();
+            
+            // Check for offline earnings
+            checkOfflineEarnings();
+            
+            // Start game loops
+            setInterval(gameLoop, 1000);
+            setInterval(saveGame, 30000); // Auto-save every 30 seconds
+            setInterval(updateMissionTimer, 1000);
+        }
+
+        function createGrid() {
+            const grid = document.getElementById('grid');
+            grid.innerHTML = '';
+            
+            for (let i = 0; i < 120; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'cell';
+                cell.dataset.index = i;
+                
+                if (gameState.grid[i]) {
+                    renderCellBuilding(cell, gameState.grid[i]);
+                }
+                
+                cell.addEventListener('click', () => handleCellClick(i));
+                grid.appendChild(cell);
+            }
+        }
+
+        function renderCellBuilding(cell, building) {
+            cell.classList.add('has-building');
+            if (building.id === 'road' || building.id === 'bridge') {
+                cell.classList.add('road');
+            }
+            
+            const buildingData = getBuildingData(building.id);
+            
+            cell.innerHTML = `
+                <div class="cell-building">
+                    ${buildingData.emoji}
+                    ${building.readyToCollect && buildingData.income > 0 ? 
+                        '<div class="collect-indicator">💰</div>' : ''}
+                    ${building.level > 1 ? 
+                        `<div class="building-level">Lv.${building.level}</div>` : ''}
+                </div>
+            `;
+        }
+
+        function renderBuildingList(category) {
+            const list = document.getElementById('buildingList');
+            const buildings = BUILDINGS[category] || [];
+            
+            list.innerHTML = buildings.map(b => {
+                const locked = gameState.level < b.unlockLevel;
+                const canAfford = gameState.coins >= b.cost;
+                
+                return `
+                    <div class="building-item ${locked ? 'locked' : ''} ${selectedBuilding?.id === b.id ? 'selected' : ''}" 
+                         data-id="${b.id}" 
+                         data-category="${category}"
+                         ${locked ? '' : 'onclick="selectBuilding(\'' + b.id + '\', \'' + category + '\')"'}>
+                        <span class="building-emoji">${b.emoji}</span>
+                        <div class="building-name">${b.name}</div>
+                        <div class="building-cost ${canAfford ? '' : 'style="color: #ff6666;"'}">
+                            🪙 ${formatNumber(b.cost)}
+                        </div>
+                        ${b.income > 0 ? `<div class="building-income">+${b.income}/ciclo</div>` : ''}
+                        ${locked ? `<div style="color: #ff6666; font-size: 0.6em;">🔒 Nivel ${b.unlockLevel}</div>` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function setupEventListeners() {
+            // Category tabs
+            document.querySelectorAll('.category-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    document.querySelectorAll('.category-tab').forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    renderBuildingList(tab.dataset.category);
+                    selectedBuilding = null;
+                });
+            });
+
+            // Control buttons
+            document.getElementById('collectAllBtn').addEventListener('click', collectAll);
+            document.getElementById('bulldozeBtn').addEventListener('click', toggleBulldoze);
+            document.getElementById('speedBtn').addEventListener('click', toggleSpeed);
+            document.getElementById('saveBtn').addEventListener('click', () => {
+                saveGame();
+                showToast('💾 Juego guardado!', 'success');
+            });
+
+            // Modal buttons
+            document.getElementById('modalClose').addEventListener('click', closeModal);
+            document.getElementById('modalCollect').addEventListener('click', collectFromModal);
+            document.getElementById('modalUpgrade').addEventListener('click', upgradeFromModal);
+            document.getElementById('modalDelete').addEventListener('click', deleteFromModal);
+            
+            // Welcome modal
+            document.getElementById('startGame').addEventListener('click', () => {
+                document.getElementById('welcomeModal').classList.remove('active');
+            });
+        }
+
+        // ==================== BUILDING FUNCTIONS ====================
+        function selectBuilding(id, category) {
+            bulldozeMode = false;
+            document.getElementById('bulldozeBtn').classList.remove('active');
+            
+            const building = BUILDINGS[category].find(b => b.id === id);
+            if (!building || gameState.level < building.unlockLevel) return;
+            
+            selectedBuilding = { ...building, category };
+            renderBuildingList(category);
+            showToast(`Seleccionado: ${building.emoji} ${building.name}`, 'success');
+        }
+
+        function handleCellClick(index) {
+            const existingBuilding = gameState.grid[index];
+            
+            if (bulldozeMode && existingBuilding) {
+                demolishBuilding(index);
+                return;
+            }
+            
+            if (existingBuilding) {
+                openBuildingModal(index);
+                return;
+            }
+            
+            if (selectedBuilding && !existingBuilding) {
+                placeBuilding(index);
+            }
+        }
+
+        function placeBuilding(index) {
+            if (!selectedBuilding) return;
+            if (gameState.coins < selectedBuilding.cost) {
+                showToast('❌ No tienes suficientes monedas!', 'error');
+                return;
+            }
+            
+            gameState.coins -= selectedBuilding.cost;
+            gameState.xp += selectedBuilding.xp;
+            
+            const newBuilding = {
+                id: selectedBuilding.id,
+                category: selectedBuilding.category,
+                level: 1,
+                lastCollect: Date.now(),
+                readyToCollect: false
+            };
+            
+            gameState.grid[index] = newBuilding;
+            gameState.buildings.push({ index, ...newBuilding });
+            gameState.buildingsBuilt++;
+            
+            // Update population and happiness
+            if (selectedBuilding.population) {
+                gameState.population += selectedBuilding.population;
+            }
+            if (selectedBuilding.happiness) {
+                gameState.happiness = Math.min(200, gameState.happiness + selectedBuilding.happiness);
+            }
+            
+            // Mission progress
+            updateMissionProgress('build_houses', selectedBuilding.category === 'houses' ? 1 : 0);
+            updateMissionProgress('build_shops', selectedBuilding.category === 'shops' ? 1 : 0);
+            
+            createGrid();
+            checkLevelUp();
+            updateUI();
+            
+            showToast(`✅ ${selectedBuilding.emoji} ${selectedBuilding.name} construido!`, 'success');
+            
+            // Create floating effect
+            createFloatingEmoji(selectedBuilding.emoji, index);
+        }
+
+        function demolishBuilding(index) {
+            const building = gameState.grid[index];
+            if (!building) return;
+            
+            const buildingData = getBuildingData(building.id);
+            const refund = Math.floor(buildingData.cost * 0.5);
+            
+            gameState.coins += refund;
+            
+            // Remove population and happiness
+            if (buildingData.population) {
+                gameState.population -= buildingData.population * building.level;
+            }
+            if (buildingData.happiness) {
+                gameState.happiness = Math.max(0, gameState.happiness - buildingData.happiness);
+            }
+            
+            gameState.grid[index] = null;
+            gameState.buildings = gameState.buildings.filter(b => b.index !== index);
+            
+            createGrid();
+            updateUI();
+            
+            showToast(`🗑️ Edificio demolido! +${formatNumber(refund)} 🪙`, 'success');
+        }
+
+        function getBuildingData(id) {
+            for (const category of Object.values(BUILDINGS)) {
+                const building = category.find(b => b.id === id);
+                if (building) return building;
+            }
+            return null;
+        }
+
+        // ==================== MODAL FUNCTIONS ====================
+        function openBuildingModal(index) {
+            selectedCell = index;
+            const building = gameState.grid[index];
+            const buildingData = getBuildingData(building.id);
+            
+            document.getElementById('modalTitle').textContent = buildingData.name;
+            document.getElementById('modalEmoji').textContent = buildingData.emoji;
+            
+            const income = buildingData.income * building.level;
+            const upgradeost = Math.floor(buildingData.cost * building.level * 1.5);
+            
+            document.getElementById('modalInfo').innerHTML = `
+                Nivel: ${building.level}<br>
+                ${building.readyToCollect && income > 0 ? '✅ ¡Listo para recolectar!' : 
+                    income > 0 ? `⏳ Produciendo... ${getTimeRemaining(building, buildingData)}` : ''}
+            `;
+            
+            document.getElementById('modalStats').innerHTML = `
+                <div class="modal-stat">
+                    <div class="modal-stat-label">Ingresos/ciclo</div>
+                    <div class="modal-stat-value">🪙 ${income}</div>
+                </div>
+                <div class="modal-stat">
+                    <div class="modal-stat-label">Tiempo</div>
+                    <div class="modal-stat-value">⏱️ ${buildingData.time}s</div>
+                </div>
+                <div class="modal-stat">
+                    <div class="modal-stat-label">Mejora</div>
+                    <div class="modal-stat-value">🪙 ${formatNumber(upgradeCost)}</div>
+                </div>
+                <div class="modal-stat">
+                    <div class="modal-stat-label">Nivel Max</div>
+                    <div class="modal-stat-value">⭐ 10</div>
+                </div>
+            `;
+            
+            const collectBtn = document.getElementById('modalCollect');
+            const upgradeBtn = document.getElementById('modalUpgrade');
+            
+            collectBtn.style.display = income > 0 ? 'block' : 'none';
+            collectBtn.disabled = !building.readyToCollect;
+            
+            upgradeBtn.disabled = gameState.coins < upgradeCost || building.level >= 10;
+            upgradeBtn.textContent = building.level >= 10 ? '⭐ MAX' : `⬆️ Mejorar (${formatNumber(upgradeCost)} 🪙)`;
+            
+            document.getElementById('buildingModal').classList.add('active');
+        }
+
+        function getTimeRemaining(building, buildingData) {
+            const elapsed = (Date.now() - building.lastCollect) / 1000;
+            const remaining = Math.max(0, buildingData.time / gameState.speed - elapsed);
+            return `${Math.ceil(remaining)}s`;
+        }
+
+        function closeModal() {
+            document.getElementById('buildingModal').classList.remove('active');
+            selectedCell = null;
+        }
+
+        function collectFromModal() {
+            if (selectedCell === null) return;
+            collectFromBuilding(selectedCell);
+            closeModal();
+        }
+
+        function upgradeFromModal() {
+            if (selectedCell === null) return;
+            
+            const building = gameState.grid[selectedCell];
+            const buildingData = getBuildingData(building.id);
+            const upgradeCost = Math.floor(buildingData.cost * building.level * 1.5);
+            
+            if (gameState.coins < upgradeCost || building.level >= 10) return;
+            
+            gameState.coins -= upgradeCost;
+            building.level++;
+            gameState.xp += buildingData.xp * building.level;
+            
+            // Update population for houses
+            if (buildingData.population) {
+                gameState.population += buildingData.population;
+            }
+            
+            updateMissionProgress('upgrade_buildings', 1);
+            
+            createGrid();
+            checkLevelUp();
+            updateUI();
+            closeModal();
+            
+            showToast(`⬆️ ${buildingData.emoji} mejorado a nivel ${building.level}!`, 'success');
+        }
+
+        function deleteFromModal() {
+            if (selectedCell === null) return;
+            demolishBuilding(selectedCell);
+            closeModal();
+        }
+
+        // ==================== COLLECTION FUNCTIONS ====================
+        function collectFromBuilding(index) {
+            const building = gameState.grid[index];
+            if (!building || !building.readyToCollect) return;
+            
+            const buildingData = getBuildingData(building.id);
+            const income = buildingData.income * building.level;
+            const happinessBonus = gameState.happiness / 100;
+            const finalIncome = Math.floor(income * happinessBonus);
+            
+            gameState.coins += finalIncome;
+            gameState.totalCoinsCollected += finalIncome;
+            building.readyToCollect = false;
+            building.lastCollect = Date.now();
+            
+            updateMissionProgress('collect_coins', finalIncome);
+            updateMissionProgress('collect_times', 1);
+            
+            createGrid();
+            updateUI();
+            
+            // Create floating coin animation
+            const cell = document.querySelector(`[data-index="${index}"]`);
+            if (cell) {
+                const rect = cell.getBoundingClientRect();
+                createFloatingCoin(rect.left + rect.width / 2, rect.top);
+            }
+        }
+
+        function collectAll() {
+            let totalCollected = 0;
+            
+            gameState.grid.forEach((building, index) => {
+                if (building && building.readyToCollect) {
+                    const buildingData = getBuildingData(building.id);
+                    const income = buildingData.income * building.level;
+                    const happinessBonus = gameState.happiness / 100;
+                    totalCollected += Math.floor(income * happinessBonus);
+                    
+                    building.readyToCollect = false;
+                    building.lastCollect = Date.now();
+                }
+            });
+            
+            if (totalCollected > 0) {
+                gameState.coins += totalCollected;
+                gameState.totalCoinsCollected += totalCollected;
+                updateMissionProgress('collect_coins', totalCollected);
+                updateMissionProgress('collect_times', 1);
+                
+                createGrid();
+                updateUI();
+                showToast(`💰 Recolectado: ${formatNumber(totalCollected)} monedas!`, 'success');
+            } else {
+                showToast('⏳ Nada que recolectar aún...', 'error');
+            }
+        }
+
+        // ==================== GAME LOOP ====================
+        function gameLoop() {
+            gameState.playTime++;
+            let incomePerSecond = 0;
+            
+            gameState.grid.forEach((building, index) => {
+                if (!building) return;
+                
+                const buildingData = getBuildingData(building.id);
+                if (!buildingData || buildingData.income <= 0) return;
+                
+                const elapsed = (Date.now() - building.lastCollect) / 1000;
+                const productionTime = buildingData.time / gameState.speed;
+                
+                if (elapsed >= productionTime && !building.readyToCollect) {
+                    building.readyToCollect = true;
+                }
+                
+                // Calculate income per second
+                incomePerSecond += (buildingData.income * building.level) / productionTime;
+            });
+            
+            document.getElementById('incomePerSec').textContent = formatNumber(Math.floor(incomePerSecond));
+            document.getElementById('playTime').textContent = formatTime(gameState.playTime);
+            
+            createGrid();
+            updateUI();
+        }
+
+        // ==================== MISSIONS ====================
+        function initMissions() {
+            const now = Date.now();
+            
+            // Check if missions need reset (daily reset)
+            if (!gameState.missionResetTime || now > gameState.missionResetTime) {
+                resetMissions();
+            }
+            
+            renderMissions();
+        }
+
+        function resetMissions() {
+            const now = new Date();
+            const tomorrow = new Date(now);
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            tomorrow.setHours(0, 0, 0, 0);
+            
+            gameState.missionResetTime = tomorrow.getTime();
+            gameState.missions = {};
+            
+            // Select 4 random missions for today
+            const shuffled = [...DAILY_MISSIONS].sort(() => Math.random() - 0.5);
+            const selected = shuffled.slice(0, 4);
+            
+            selected.forEach(mission => {
+                gameState.missions[mission.id] = {
+                    progress: 0,
+                    target: mission.target,
+                    claimed: false
+                };
+            });
+        }
+
+        function renderMissions() {
+            const container = document.getElementById('missionsList');
+            container.innerHTML = '';
+            
+            Object.entries(gameState.missions).forEach(([id, data]) => {
+                const mission = DAILY_MISSIONS.find(m => m.id === id);
+                if (!mission) return;
+                
+                const progress = Math.min(data.progress, data.target);
+                const percentage = (progress / data.target) * 100;
+                const completed = progress >= data.target;
+                
+                container.innerHTML += `
+                    <div class="mission-item ${data.claimed ? 'completed' : ''}">
+                        <div class="mission-title">${mission.icon} ${mission.name}</div>
+                        <div class="mission-progress">
+                            <div class="mission-progress-bar" style="width: ${percentage}%"></div>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span style="color: white; font-size: 0.8em;">${progress}/${data.target}</span>
+                            <div class="mission-reward">
+                                ${mission.reward.coins ? `🪙${mission.reward.coins} ` : ''}
+                                ${mission.reward.gems ? `💎${mission.reward.gems} ` : ''}
+                                ${mission.reward.xp ? `⭐${mission.reward.xp}` : ''}
+                            </div>
+                        </div>
+                        ${completed && !data.claimed ? 
+                            `<button class="claim-btn" onclick="claimMission('${id}')">🎁 Reclamar</button>` : 
+                            data.claimed ? '<span style="color: #00ff00; font-size: 0.8em;">✅ Reclamado</span>' : ''}
+                    </div>
+                `;
+            });
+        }
+
+        function updateMissionProgress(missionId, amount) {
+            if (gameState.missions[missionId] && !gameState.missions[missionId].claimed) {
+                gameState.missions[missionId].progress += amount;
+                renderMissions();
+            }
+            
+            // Special mission: reach_population
+            if (gameState.missions['reach_population']) {
+                gameState.missions['reach_population'].progress = gameState.population;
+                renderMissions();
+            }
+        }
+
+        function claimMission(id) {
+            const mission = DAILY_MISSIONS.find(m => m.id === id);
+            const data = gameState.missions[id];
+            
+            if (!mission || !data || data.claimed || data.progress < data.target) return;
+            
+            data.claimed = true;
+            
+            if (mission.reward.coins) gameState.coins += mission.reward.coins;
+            if (mission.reward.gems) gameState.gems += mission.reward.gems;
+            if (mission.reward.xp) {
+                gameState.xp += mission.reward.xp;
+                checkLevelUp();
+            }
+            
+            renderMissions();
+            updateUI();
+            showToast(`🎁 Misión completada! Recompensa reclamada.`, 'success');
+        }
+
+        function updateMissionTimer() {
+            const now = Date.now();
+            const remaining = gameState.missionResetTime - now;
+            
+            if (remaining <= 0) {
+                resetMissions();
+                renderMissions();
+                return;
+            }
+            
+            const hours = Math.floor(remaining / 3600000);
+            const minutes = Math.floor((remaining % 3600000) / 60000);
+            const seconds = Math.floor((remaining % 60000) / 1000);
+            
+            document.getElementById('missionReset').textContent = 
+                `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        // ==================== LEVEL SYSTEM ====================
+        function getXPForLevel(level) {
+            return Math.floor(100 * Math.pow(1.5, level - 1));
+        }
+
+        function checkLevelUp() {
+            const xpNeeded = getXPForLevel(gameState.level);
+            
+            while (gameState.xp >= xpNeeded) {
+                gameState.xp -= xpNeeded;
+                gameState.level++;
+                
+                // Rewards for leveling up
+                const coinReward = gameState.level * 100;
+                const gemReward = gameState.level % 5 === 0 ? 5 : 1;
+                
+                gameState.coins += coinReward;
+                gameState.gems += gemReward;
+                
+                showAchievement(`🎉 ¡Nivel ${gameState.level}! +${coinReward}🪙 +${gemReward}💎`);
+                renderBuildingList(document.querySelector('.category-tab.active').dataset.category);
+            }
+        }
+
+        // ==================== UI FUNCTIONS ====================
+        function updateUI() {
+            document.getElementById('coins').textContent = formatNumber(gameState.coins);
+            document.getElementById('gems').textContent = formatNumber(gameState.gems);
+            document.getElementById('population').textContent = formatNumber(gameState.population);
+            document.getElementById('happiness').textContent = `${gameState.happiness}%`;
+            document.getElementById('levelBadge').textContent = gameState.level;
+            document.getElementById('levelNum').textContent = gameState.level;
+            document.getElementById('buildingCount').textContent = gameState.buildings.length;
+            document.getElementById('cityName').textContent = gameState.cityName;
+            
+            // XP Bar
+            const xpNeeded = getXPForLevel(gameState.level);
+            const xpPercentage = (gameState.xp / xpNeeded) * 100;
+            document.getElementById('xpBar').style.width = `${xpPercentage}%`;
+            
+            // Update mission progress for population
+            updateMissionProgress('reach_population', 0);
+        }
+
+        function toggleBulldoze() {
+            bulldozeMode = !bulldozeMode;
+            selectedBuilding = null;
+            document.getElementById('bulldozeBtn').classList.toggle('active', bulldozeMode);
+            
+            if (bulldozeMode) {
+                showToast('🚧 Modo demolición activado. Haz clic en un edificio para demolerlo.', 'success');
+            }
+        }
+
+        function toggleSpeed() {
+            const speeds = [1, 2, 5];
+            const currentIndex = speeds.indexOf(gameState.speed);
+            gameState.speed = speeds[(currentIndex + 1) % speeds.length];
+            document.getElementById('speedIndicator').textContent = `x${gameState.speed}`;
+            showToast(`⚡ Velocidad: x${gameState.speed}`, 'success');
+        }
+
+        // ==================== SAVE/LOAD ====================
+        function saveGame() {
+            gameState.lastSave = Date.now();
+            gameState.lastOnline = Date.now();
+            localStorage.setItem('megacityBuilder', JSON.stringify(gameState));
+        }
+
+        function loadGame() {
+            const saved = localStorage.getItem('megacityBuilder');
+            if (saved) {
+                const loaded = JSON.parse(saved);
+                gameState = { ...gameState, ...loaded };
+            } else {
+                // New game - show welcome modal
+                setTimeout(() => {
+                    document.getElementById('welcomeModal').classList.add('active');
+                }, 500);
+            }
+        }
+
+        function checkOfflineEarnings() {
+            const now = Date.now();
+            const offlineTime = (now - gameState.lastOnline) / 1000; // in seconds
+            
+            if (offlineTime < 60) return; // Less than 1 minute offline
+            
+            let offlineEarnings = 0;
+            const maxOfflineHours = 8;
+            const effectiveOfflineTime = Math.min(offlineTime, maxOfflineHours * 3600);
+            
+            gameState.grid.forEach((building) => {
+                if (!building) return;
+                
+                const buildingData = getBuildingData(building.id);
+                if (!buildingData || buildingData.income <= 0) return;
+                
+                const cyclesCompleted = Math.floor(effectiveOfflineTime / buildingData.time);
+                const earnings = buildingData.income * building.level * cyclesCompleted * 0.5; // 50% offline efficiency
+                offlineEarnings += earnings;
+                
+                building.lastCollect = now;
+                building.readyToCollect = false;
+            });
+            
+            if (offlineEarnings > 0) {
+                offlineEarnings = Math.floor(offlineEarnings);
+                gameState.coins += offlineEarnings;
+                
+                const hours = Math.floor(offlineTime / 3600);
+                const minutes = Math.floor((offlineTime % 3600) / 60);
+                
+                document.getElementById('offlineEarnings').style.display = 'block';
+                document.getElementById('offlineEarnings').innerHTML = `
+                    💤 Estuviste fuera ${hours}h ${minutes}m<br>
+                    💰 Ganaste: ${formatNumber(offlineEarnings)} 🪙
+                `;
+                document.getElementById('welcomeModal').classList.add('active');
+            }
+        }
+
+        // ==================== UTILITIES ====================
+        function formatNumber(num) {
+            if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
+            if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
+            return Math.floor(num).toString();
+        }
+
+        function formatTime(seconds) {
+            const hours = Math.floor(seconds / 3600);
+            const minutes = Math.floor((seconds % 3600) / 60);
+            return `${hours}:${minutes.toString().padStart(2, '0')}`;
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = message;
+            container.appendChild(toast);
+            
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        function showAchievement(message) {
+            const popup = document.createElement('div');
+            popup.className = 'achievement-popup';
+            popup.textContent = message;
+            document.body.appendChild(popup);
+            
+            setTimeout(() => popup.remove(), 3000);
+        }
+
+        function createFloatingCoin(x, y) {
+            const coin = document.createElement('div');
+            coin.className = 'floating-coin';
+            coin.textContent = '+💰';
+            coin.style.left = `${x}px`;
+            coin.style.top = `${y}px`;
+            document.body.appendChild(coin);
+            
+            setTimeout(() => coin.remove(), 1000);
+        }
+
+        function createFloatingEmoji(emoji, index) {
+            const cell = document.querySelector(`[data-index="${index}"]`);
+            if (!cell) return;
+            
+            const rect = cell.getBoundingClientRect();
+            const float = document.createElement('div');
+            float.className = 'floating-coin';
+            float.textContent = emoji;
+            float.style.left = `${rect.left + rect.width / 2}px`;
+            float.style.top = `${rect.top}px`;
+            document.body.appendChild(float);
+            
+            setTimeout(() => float.remove(), 1000);
+        }
+
+        // ==================== START GAME ====================
+        window.onload = init;
+        window.onbeforeunload = saveGame;
+    </script>
+</body>
+</html>
